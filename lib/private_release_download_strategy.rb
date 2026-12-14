@@ -18,23 +18,22 @@ class PrivateReleaseDownloadStrategy < CurlDownloadStrategy
     @resolved_assets[url] ||= begin
       owner, repo, tag, filename = url.match(URL_PATTERN)&.captures
       fail_download(url, "Not a GitHub release asset URL.") if filename.nil?
+      github_token(url)
 
-      asset = find_asset(url, owner, repo, tag, filename)
+      begin
+        release = GitHub.get_release(owner, repo, tag)
+      rescue GitHub::API::HTTPNotFoundError, GitHub::API::AuthenticationFailedError
+        fail_download(url, <<~EOS)
+          HOMEBREW_GITHUB_API_TOKEN is set but cannot read #{owner}/#{repo}.
+          Use a token with read access to that repository's contents.
+        EOS
+      end
+      asset = release.fetch("assets").find { |candidate| candidate["name"] == filename }
+      fail_download(url, "Release #{tag} has no asset named #{filename}.") if asset.nil?
+
       [asset.fetch("url"), filename, Time.parse(asset.fetch("updated_at")), asset.fetch("size"),
        asset.fetch("content_type"), false]
     end
-  end
-
-  def find_asset(url, owner, repo, tag, filename)
-    github_token(url)
-    release = GitHub.get_release(owner, repo, tag)
-    asset = release.fetch("assets").find { |candidate| candidate["name"] == filename }
-    asset || fail_download(url, "Release #{tag} has no asset named #{filename}.")
-  rescue GitHub::API::HTTPNotFoundError, GitHub::API::AuthenticationFailedError
-    fail_download(url, <<~EOS)
-      HOMEBREW_GITHUB_API_TOKEN is set but cannot read #{owner}/#{repo}.
-      Use a token with read access to that repository's contents.
-    EOS
   end
 
   # curl drops the Authorization header when GitHub redirects to its storage host.

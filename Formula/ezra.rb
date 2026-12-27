@@ -3,9 +3,9 @@ require_relative "../lib/private_release_download_strategy"
 class Ezra < Formula
   desc "Deterministic, configurable spec-driven development for AI coding agents"
   homepage "https://github.com/jeremycastanza/homebrew-ezra"
-  url "https://github.com/jeremycastanza/ezra-cli/releases/download/v0.1.0-rc.6/ezra-0.1.0-rc.6.tgz",
+  url "https://github.com/jeremycastanza/ezra-cli/releases/download/v0.1.0-rc.7/ezra-0.1.0-rc.7.tgz",
       using: PrivateReleaseDownloadStrategy
-  sha256 "1703f0ce1afe5897c258c5d244d05cf18b082645604d2445b3d0d962a771f57a"
+  sha256 "d33b21f3dc7d8f3048ba82e73a07e2d03ea3e4d00e647931947c783b2d9b1099"
   license "MIT"
 
   depends_on "node"
